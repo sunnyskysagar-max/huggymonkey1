@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Huggy Monkey 🐒</title>
+<style>
+/* ============================================================
+   FONTS & RESET
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bubblegum+Sans&display=swap');
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+/* ============================================================
+   CSS VARIABLES
+   ============================================================ */
+:root {
+  --cream:    #fdf6ec;
+  --peach:    #fce8d8;
+  --pink:     #f9cfe0;
+  --rose:     #f06890;
+  --brown:    #c87941;
+  --brown-d:  #7a4820;
+  --brown-l:  #f0c890;
+  --amber:    #f5a623;
+  --gold:     #ffd700;
+  --purple:   #c9a0f5;
+  --blue-l:   #b8d8f8;
+  --green-l:  #b8f0d0;
+  --shadow:   rgba(180,100,60,.18);
+  --glass-bg: rgba(255,255,255,.55);
+  --glass-border: rgba(255,255,255,.8);
+  --font-head: 'Bubblegum Sans', cursive;
+  --font-body: 'Nunito', sans-serif;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+}
+
+/* ============================================================
+   BODY & BG
+   ============================================================ */
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, #fdf0e0 0%, #fce0ee 40%, #e8f0fd 100%);
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Floating BG bubbles */
+.bg-bubble {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .15;
+  animation: bubble-drift linear infinite;
+}
+@keyframes bubble-drift {
+  0%   { transform: translateY(110vh) scale(1); opacity:.15; }
+  100% { transform: translateY(-20vh) scale(1.1); opacity:0; }
+}
+
+/* ============================================================
+   SCREENS WRAPPER
+   ============================================================ */
+#app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: screen-in .5s cubic-bezier(.34,1.56,.64,1);
+}
+.screen.active { display: flex; }
+@keyframes screen-in {
+  from { opacity:0; transform:scale(.92) translateY(20px); }
+  to   { opacity:1; transform:scale(1)   translateY(0); }
+}
+
+/* ============================================================
+   GLASS CARD
+   ============================================================ */
+.card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 20px 60px var(--shadow), 0 0 0 1px rgba(255,255,255,.4) inset;
+  padding: 36px 44px;
+}
+
+/* ============================================================
+   START SCREEN
+   ============================================================ */
+#start-screen {
+  gap: 0;
+}
+
+.start-card {
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  padding: 44px 40px 36px;
+  position: relative;
+}
+
+.start-logo {
+  font-size: 80px;
+  line-height: 1;
+  margin-bottom: 6px;
+  animation: logo-bounce 2s ease-in-out infinite;
+  display: block;
+}
+@keyframes logo-bounce {
+  0%,100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-12px) rotate(4deg); }
+}
+
+.start-title {
+  font-family: var(--font-head);
+  font-size: 42px;
+  color: var(--brown-d);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.start-sub {
+  font-size: 14px;
+  color: #b07a5a;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+/* High score badge */
+.hs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #fff8e0, #ffeaa0);
+  border: 2px solid #f5c842;
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #8a6000;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 16px rgba(245,200,66,.25);
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 18px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, filter .15s;
+  letter-spacing: .5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.btn::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(255,255,255,0);
+  transition:background .15s;
+}
+.btn:hover::after { background:rgba(255,255,255,.15); }
+.btn:active { transform:scale(.95) !important; }
+
+.btn-play {
+  background: linear-gradient(135deg, #f9a87a 0%, #f06892 100%);
+  color: #fff;
+  padding: 18px 52px;
+  box-shadow: 0 8px 28px rgba(240,104,146,.40);
+  width: 100%;
+  font-size: 20px;
+}
+.btn-play:hover { transform: scale(1.05); box-shadow: 0 12px 36px rgba(240,104,146,.50); }
+
+.btn-small {
+  background: rgba(255,255,255,.7);
+  color: var(--brown-d);
+  border: 1.5px solid rgba(200,121,65,.3);
+  padding: 10px 22px;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(180,100,60,.10);
+}
+.btn-small:hover { transform: scale(1.04); }
+
+.btn-restart {
+  background: linear-gradient(135deg, #f9a87a 0%, #f06892 100%);
+  color: #fff;
+  padding: 16px 44px;
+  box-shadow: 0 6px 24px rgba(240,104,146,.35);
+  font-size: 18px;
+}
+.btn-restart:hover { transform:scale(1.05); }
+
+.instructions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  justify-content: center;
+}
+.instr-chip {
+  background: rgba(255,255,255,.7);
+  border: 1.5px solid rgba(200,121,65,.2);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a6a4a;
+  text-align: center;
+  line-height: 1.4;
+}
+.instr-chip span { font-size: 18px; display:block; }
+
+/* ============================================================
+   GAME SCREEN LAYOUT
+   ============================================================ */
+#game-screen {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+/* ---- TOP BAR ---- */
+#top-bar {
+  width: 100%;
+  max-width: 580px;
+  padding: 14px 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.stat-pill {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid var(--glass-border);
+  border-radius: 50px;
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 16px var(--shadow);
+  min-width: 72px;
+  flex: 1;
+}
+.stat-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #c09070;
+}
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: var(--brown-d);
+  line-height: 1.1;
+}
+#combo-pill {
+  background: linear-gradient(135deg,#fff8d0,#ffe880);
+  border-color: #f5c842;
+  display: none;
+}
+#combo-pill .stat-value { color: #8a5f00; }
+
+/* Top bar controls */
+.top-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px var(--shadow);
+  transition: transform .15s, background .15s;
+  flex-shrink: 0;
+}
+.ctrl-btn:hover   { transform: scale(1.1); background: rgba(255,255,255,.75); }
+.ctrl-btn:active  { transform: scale(.9); }
+
+/* ---- LEVEL BAR ---- */
+#level-bar {
+  width: 100%;
+  max-width: 580px;
+  padding: 10px 20px 0;
+  flex-shrink: 0;
+}
+
+.level-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.level-dot {
+  width: 32px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(200,121,65,.2);
+  transition: background .4s, transform .3s;
+}
+.level-dot.done { background: linear-gradient(90deg,#f9a87a,#f06892); }
+.level-dot.active { background: linear-gradient(90deg,#f06892,#c040e0); transform: scaleY(1.4); }
+
+/* ---- PROGRESS BAR ---- */
+#progress-wrap {
+  width: 100%;
+  max-width: 580px;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+#progress-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(200,121,65,.15);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+#progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f9a87a, #f06892);
+  transition: width .25s linear, background .5s;
+  width: 100%;
+}
+#progress-fill.urgent { background: linear-gradient(90deg,#ff6060,#ff2020); animation: progress-pulse .4s infinite alternate; }
+@keyframes progress-pulse { to { filter:brightness(1.3); } }
+
+/* ---- GAME AREA ---- */
+#game-area {
+  flex: 1;
+  width: 100%;
+  max-width: 580px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- MOOD BADGE ---- */
+#mood-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid var(--glass-border);
+  border-radius: 50px;
+  padding: 5px 18px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #a06898;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(180,100,60,.12);
+  transition: opacity .5s;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ============================================================
+   MONKEY
+   ============================================================ */
+#monkey-wrapper {
+  position: absolute;
+  cursor: pointer;
+  width: 190px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 10px 28px rgba(140,80,40,.22));
+  transition: left .0s, top .0s; /* set by JS */
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+#monkey-wrapper.bounce {
+  animation: m-bounce .32s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes m-bounce {
+  0%   { transform: translate(-50%,-50%) scale(1) rotate(0); }
+  25%  { transform: translate(-50%,-50%) scale(.88) rotate(-6deg); }
+  55%  { transform: translate(-50%,-50%) scale(1.12) rotate(5deg); }
+  80%  { transform: translate(-50%,-50%) scale(.96) rotate(-2deg); }
+  100% { transform: translate(-50%,-50%) scale(1) rotate(0); }
+}
+
+#monkey-svg { width: 180px; height: 180px; }
+
+/* ============================================================
+   GOLDEN TEDDY
+   ============================================================ */
+#golden-teddy {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  cursor: pointer;
+  display: none;
+  transform: translate(-50%,-50%);
+  z-index: 6;
+  animation: teddy-float .9s ease-in-out infinite alternate, teddy-appear .3s ease;
+  filter: drop-shadow(0 6px 18px rgba(255,200,30,.5));
+}
+@keyframes teddy-float {
+  from { transform: translate(-50%,-50%) rotate(-10deg) translateY(0); }
+  to   { transform: translate(-50%,-50%) rotate(10deg) translateY(-14px); }
+}
+@keyframes teddy-appear {
+  from { opacity:0; transform:translate(-50%,-50%) scale(.3); }
+  to   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+}
+#golden-teddy.pop-out {
+  animation: teddy-pop .3s ease forwards !important;
+}
+@keyframes teddy-pop {
+  0%   { transform:translate(-50%,-50%) scale(1); opacity:1; }
+  60%  { transform:translate(-50%,-50%) scale(1.7); opacity:.5; }
+  100% { transform:translate(-50%,-50%) scale(0); opacity:0; }
+}
+
+/* ============================================================
+   PARTICLES
+   ============================================================ */
+.particle {
+  position: fixed;
+  pointer-events: none;
+  font-size: 20px;
+  animation: particle-up .85s ease-out forwards;
+  z-index: 50;
+}
+@keyframes particle-up {
+  0%   { opacity:1; transform:translateY(0) scale(1.2) rotate(0deg); }
+  100% { opacity:0; transform:translateY(-90px) scale(.4) rotate(50deg); }
+}
+
+.score-pop {
+  position: fixed;
+  pointer-events: none;
+  font-family: var(--font-head);
+  font-size: 28px;
+  color: #e04090;
+  text-shadow: 0 2px 8px rgba(0,0,0,.1);
+  animation: score-pop .75s ease-out forwards;
+  z-index: 51;
+}
+.score-pop.gold  { color: #c8820a; font-size: 36px; }
+.score-pop.combo { color: #8030e0; font-size: 22px; }
+@keyframes score-pop {
+  0%   { opacity:1; transform:translateY(0) scale(1.3); }
+  100% { opacity:0; transform:translateY(-65px) scale(.7); }
+}
+
+/* ============================================================
+   PAUSE OVERLAY
+   ============================================================ */
+#pause-overlay {
+  position: fixed;
+  inset:0;
+  background: rgba(253,230,210,.65);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+}
+#pause-overlay.show { display:flex; animation: fade-in .3s ease; }
+@keyframes fade-in { from{opacity:0} to{opacity:1} }
+
+.pause-card {
+  text-align:center;
+  max-width:300px;
+  width:88%;
+  padding:36px 32px;
+}
+.pause-emoji { font-size:56px; display:block; margin-bottom:10px; }
+.pause-title { font-family:var(--font-head); font-size:32px; color:var(--brown-d); margin-bottom:20px; }
+
+/* ============================================================
+   LEVEL TRANSITION
+   ============================================================ */
+#level-transition {
+  position: fixed;
+  inset:0;
+  background: rgba(253,230,210,.8);
+  backdrop-filter: blur(14px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+}
+#level-transition.show { display:flex; animation: fade-in .3s ease; }
+.lt-card {
+  text-align:center;
+  padding:40px 50px;
+  animation: pop-in .45s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop-in {
+  from { transform:scale(.5) rotate(-8deg); opacity:0; }
+  to   { transform:scale(1) rotate(0); opacity:1; }
+}
+.lt-level { font-family:var(--font-head); font-size:18px; color:#b070a0; margin-bottom:4px; letter-spacing:2px; text-transform:uppercase; }
+.lt-title { font-family:var(--font-head); font-size:52px; color:var(--brown-d); margin-bottom:8px; }
+.lt-sub   { font-size:15px; color:#b07a5a; font-weight:700; }
+
+/* ============================================================
+   GAME OVER SCREEN
+   ============================================================ */
+#gameover-screen {
+  justify-content: center;
+}
+.go-card {
+  text-align:center;
+  max-width: 380px;
+  width:90%;
+  padding: 40px 36px;
+}
+.go-emoji  { font-size:72px; display:block; margin-bottom:8px; animation:logo-bounce 2s ease-in-out infinite; }
+.go-title  { font-family:var(--font-head); font-size:40px; color:var(--brown-d); margin-bottom:6px; }
+.go-sub    { font-size:14px; color:#b07a5a; font-weight:700; margin-bottom:24px; }
+.go-stats  { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+.go-stat   { background:rgba(255,255,255,.7); border-radius:18px; padding:16px 12px; border:1.5px solid rgba(200,121,65,.2); }
+.go-stat-label { font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#c09070; }
+.go-stat-val   { font-family:var(--font-head); font-size:34px; color:var(--brown-d); }
+.go-stat-val.highlight { color: #f06892; }
+.new-hs-badge {
+  background: linear-gradient(135deg,#fff8d0,#ffe880);
+  border:2px solid #f5c842;
+  border-radius:50px;
+  padding:8px 22px;
+  font-size:14px;
+  font-weight:900;
+  color:#8a6000;
+  margin-bottom:20px;
+  display:none;
+}
+.go-buttons { display:flex; flex-direction:column; gap:12px; }
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+.confetti-piece {
+  position:fixed;
+  pointer-events:none;
+  border-radius:3px;
+  animation: confetti-fall linear forwards;
+  z-index:200;
+}
+@keyframes confetti-fall {
+  0%   { opacity:1; transform:translateY(-30px) rotate(0deg); }
+  100% { opacity:0; transform:translateY(110vh) rotate(800deg); }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 400px) {
+  .start-title { font-size:34px; }
+  .start-logo  { font-size:64px; }
+  .card        { padding:32px 24px; }
+  #monkey-wrapper { width:160px; height:160px; }
+  #monkey-svg  { width:150px; height:150px; }
+  .stat-value  { font-size:18px; }
+}
+@media (min-height: 700px) {
+  #top-bar { padding-top:20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== BG BUBBLES ===================== -->
+<!-- Generated via JS -->
+
+<div id="app">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <section class="screen active" id="start-screen">
+    <div class="card start-card">
+      <span class="start-logo">🐒</span>
+      <div class="start-title">Huggy Monkey</div>
+      <div class="start-sub">Tap to hug & score!</div>
+
+      <div class="hs-badge">
+        🏆 Best: <span id="hs-display">0</span> pts
+      </div>
+
+      <div class="instructions">
+        <div class="instr-chip"><span>👆</span>Tap monkey<br>+1 pt</div>
+        <div class="instr-chip"><span>✨</span>Golden teddy<br>+5 pts</div>
+        <div class="instr-chip"><span>⚡</span>Fast clicks<br>= combo!</div>
+      </div>
+
+      <button class="btn btn-play" onclick="startGame()">🎮 Play Now!</button>
+    </div>
+  </section>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <section class="screen" id="game-screen">
+
+    <!-- TOP BAR -->
+    <div id="top-bar">
+      <div class="stat-pill">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="score-display">0</span>
+      </div>
+      <div class="stat-pill" id="combo-pill">
+        <span class="stat-label">Combo</span>
+        <span class="stat-value" id="combo-display">×1</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Time</span>
+        <span class="stat-value" id="timer-display">30</span>
+      </div>
+      <div class="top-controls">
+        <button class="ctrl-btn" id="sound-btn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+        <button class="ctrl-btn" id="pause-btn" onclick="togglePause()" title="Pause">⏸</button>
+      </div>
+    </div>
+
+    <!-- LEVEL DOTS -->
+    <div id="level-bar">
+      <div class="level-dots">
+        <div class="level-dot active" id="dot-1"></div>
+        <div class="level-dot" id="dot-2"></div>
+        <div class="level-dot" id="dot-3"></div>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div id="progress-wrap">
+      <div id="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- GAME AREA -->
+    <div id="game-area">
+      <div id="mood-badge">😊 Happy!</div>
+
+      <!-- Golden Teddy SVG -->
+      <svg id="golden-teddy" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="18" fill="#f5c842"/>
+        <circle cx="21" cy="20" r="9"  fill="#f5c842"/>
+        <circle cx="43" cy="20" r="9"  fill="#f5c842"/>
+        <circle cx="20" cy="46" r="8"  fill="#f5c842"/>
+        <circle cx="44" cy="46" r="8"  fill="#f5c842"/>
+        <circle cx="21" cy="20" r="5"  fill="#e8b030"/>
+        <circle cx="43" cy="20" r="5"  fill="#e8b030"/>
+        <circle cx="32" cy="34" r="6"  fill="#e8b030"/>
+        <circle cx="28" cy="29" r="3"  fill="#5a3a1a"/>
+        <circle cx="36" cy="29" r="3"  fill="#5a3a1a"/>
+        <ellipse cx="32" cy="36" rx="4" ry="2.5" fill="#c89020"/>
+        <circle cx="29" cy="27" r="1"  fill="#fff" opacity=".7"/>
+        <circle cx="37" cy="27" r="1"  fill="#fff" opacity=".7"/>
+        <text x="52" y="14" font-size="16" text-anchor="middle">✨</text>
+      </svg>
+
+      <!-- MONKEY SVG -->
+      <div id="monkey-wrapper">
+        <svg id="monkey-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ears -->
+          <circle cx="38"  cy="98" r="22" fill="#c87941"/>
+          <circle cx="162" cy="98" r="22" fill="#c87941"/>
+          <circle cx="38"  cy="98" r="14" fill="#f0a878"/>
+          <circle cx="162" cy="98" r="14" fill="#f0a878"/>
+          <!-- Body -->
+          <ellipse cx="100" cy="150" rx="54" ry="46" fill="#c87941"/>
+          <!-- Tummy -->
+          <ellipse cx="100" cy="155" rx="34" ry="28" fill="#f0c890"/>
+          <!-- Arms -->
+          <ellipse cx="50"  cy="158" rx="14" ry="28" fill="#c87941" transform="rotate(-20 50 158)"/>
+          <ellipse cx="150" cy="158" rx="14" ry="28" fill="#c87941" transform="rotate(20 150 158)"/>
+          <!-- Paws -->
+          <circle cx="42"  cy="180" r="13" fill="#c87941"/>
+          <circle cx="158" cy="180" r="13" fill="#c87941"/>
+          <!-- Teddy bear -->
+          <g id="teddy-group" transform="translate(76,152)">
+            <circle cx="22" cy="16" r="17" fill="#d4956a"/>
+            <circle cx="11" cy="7"  r="8"  fill="#d4956a"/>
+            <circle cx="33" cy="7"  r="8"  fill="#d4956a"/>
+            <circle cx="7"  cy="28" r="7"  fill="#d4956a"/>
+            <circle cx="37" cy="28" r="7"  fill="#d4956a"/>
+            <circle cx="22" cy="20" r="6"  fill="#b87850"/>
+            <circle cx="18" cy="13" r="3"  fill="#4a2a10"/>
+            <circle cx="26" cy="13" r="3"  fill="#4a2a10"/>
+            <ellipse cx="22" cy="18" rx="3.5" ry="2" fill="#8b5030"/>
+            <circle cx="17" cy="12" r="1"  fill="#fff" opacity=".7"/>
+            <circle cx="27" cy="12" r="1"  fill="#fff" opacity=".7"/>
+          </g>
+          <!-- Head -->
+          <circle cx="100" cy="88" r="57" fill="#c87941"/>
+          <!-- Face plate -->
+          <ellipse cx="100" cy="102" rx="40" ry="32" fill="#f0c890"/>
+          <!-- Blush -->
+          <ellipse cx="68"  cy="108" rx="13" ry="8" fill="#f08080" opacity=".32"/>
+          <ellipse cx="132" cy="108" rx="13" ry="8" fill="#f08080" opacity=".32"/>
+          <!-- Eyes -->
+          <g id="eyes-group">
+            <circle cx="82"  cy="82" r="12" fill="#fff"/>
+            <circle cx="118" cy="82" r="12" fill="#fff"/>
+            <circle cx="84"  cy="83" r="7"  fill="#3a2010"/>
+            <circle cx="120" cy="83" r="7"  fill="#3a2010"/>
+            <circle cx="86"  cy="80" r="2.5" fill="#fff" opacity=".8"/>
+            <circle cx="122" cy="80" r="2.5" fill="#fff" opacity=".8"/>
+          </g>
+          <!-- Eyebrows -->
+          <g id="brows-group">
+            <path id="brow-l" d="M72 68 Q82 63 92 68" stroke="#7a4820" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path id="brow-r" d="M108 68 Q118 63 128 68" stroke="#7a4820" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Nose -->
+          <ellipse cx="100" cy="100" rx="9" ry="6" fill="#a05830"/>
+          <circle cx="96.5" cy="99" r="1.8" fill="#8a4820"/>
+          <circle cx="103.5" cy="99" r="1.8" fill="#8a4820"/>
+          <!-- Mouth -->
+          <path id="mouth-path" d="M88 114 Q100 126 112 114" stroke="#a05830" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- Tears -->
+          <g id="tears-group" style="display:none">
+            <ellipse cx="76"  cy="97" rx="4.5" ry="8" fill="#80c8f0" opacity=".85"/>
+            <ellipse cx="124" cy="97" rx="4.5" ry="8" fill="#80c8f0" opacity=".85"/>
+          </g>
+          <!-- ZZZ -->
+          <g id="zzz-group" style="display:none">
+            <text x="130" y="64" font-size="14" fill="#8888cc" font-weight="bold" opacity=".9">z</text>
+            <text x="141" y="50" font-size="18" fill="#8888cc" font-weight="bold" opacity=".8">z</text>
+            <text x="154" y="34" font-size="22" fill="#8888cc" font-weight="bold" opacity=".7">Z</text>
+          </g>
+          <!-- Stars (excited) -->
+          <g id="stars-group" style="display:none">
+            <text x="48"  y="52" font-size="18">⭐</text>
+            <text x="134" y="52" font-size="18">⭐</text>
+          </g>
+          <!-- Hair tuft -->
+          <circle cx="80"  cy="36" r="11" fill="#a05828"/>
+          <circle cx="100" cy="30" r="13" fill="#a05828"/>
+          <circle cx="120" cy="36" r="11" fill="#a05828"/>
+        </svg>
+      </div><!-- monkey-wrapper -->
+    </div><!-- game-area -->
+  </section><!-- game-screen -->
+
+  <!-- ==================== GAMEOVER SCREEN ==================== -->
+  <section class="screen" id="gameover-screen">
+    <div class="card go-card">
+      <span class="go-emoji" id="go-emoji">🎊</span>
+      <div class="go-title">Game Over!</div>
+      <div class="go-sub" id="go-sub">Huggy misses you already!</div>
+      <div class="new-hs-badge" id="new-hs-badge">🏆 New High Score!</div>
+      <div class="go-stats">
+        <div class="go-stat">
+          <div class="go-stat-label">Final Score</div>
+          <div class="go-stat-val highlight" id="go-score">0</div>
+        </div>
+        <div class="go-stat">
+          <div class="go-stat-label">Best Score</div>
+          <div class="go-stat-val" id="go-hs">0</div>
+        </div>
+        <div class="go-stat">
+          <div class="go-stat-label">Best Combo</div>
+          <div class="go-stat-val" id="go-combo">×1</div>
+        </div>
+        <div class="go-stat">
+          <div class="go-stat-label">Teddies</div>
+          <div class="go-stat-val" id="go-teddies">0</div>
+        </div>
+      </div>
+      <div class="go-buttons">
+        <button class="btn btn-restart" onclick="restartGame()">🎮 Play Again</button>
+        <button class="btn btn-small" onclick="showStart()">🏠 Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- app -->
+
+<!-- ==================== PAUSE OVERLAY ==================== -->
+<div id="pause-overlay">
+  <div class="card pause-card">
+    <span class="pause-emoji">☕</span>
+    <div class="pause-title">Paused</div>
+    <button class="btn btn-restart" onclick="togglePause()" style="width:100%;font-size:16px;padding:14px;">▶ Resume</button>
+  </div>
+</div>
+
+<!-- ==================== LEVEL TRANSITION ==================== -->
+<div id="level-transition">
+  <div class="card lt-card">
+    <div class="lt-level" id="lt-level-label">Level 2</div>
+    <div class="lt-title" id="lt-title">Medium!</div>
+    <div class="lt-sub"  id="lt-sub">Huggy moves faster now!</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   HUGGY MONKEY — Full Game Engine
+   ============================================================ */
+
+// ---- Level config ----
+const LEVELS = [
+  { id:1, name:'Easy',   time:30, moveInterval:2400, moveSpeed:600, label:'🐢 Easy Mode!'  },
+  { id:2, name:'Medium', time:25, moveInterval:1600, moveSpeed:400, label:'🦊 Medium Mode!' },
+  { id:3, name:'Hard',   time:20, moveInterval:900,  moveSpeed:220, label:'🔥 Hard Mode!'  },
+];
+
+// ---- State ----
+let score=0, timeLeft=0, currentLevel=0, paused=false;
+let combo=1, comboTimer=null, lastClickTime=0;
+let bestCombo=1, teddyCount=0;
+let gameActive=false, soundOn=true;
+let monkeyMoveID=null, timerID=null, moodTimerID=null, teddyScheduleID=null, teddyHideID=null;
+let highScore = parseInt(localStorage.getItem('huggyHS')||'0');
+let monkeyX=50, monkeyY=50; // % of game area
+
+// ---- DOM ----
+const screens       = { start: document.getElementById('start-screen'), game: document.getElementById('game-screen'), over: document.getElementById('gameover-screen') };
+const scoreDisplay  = document.getElementById('score-display');
+const timerDisplay  = document.getElementById('timer-display');
+const comboPill     = document.getElementById('combo-pill');
+const comboDisplay  = document.getElementById('combo-display');
+const progressFill  = document.getElementById('progress-fill');
+const moodBadge     = document.getElementById('mood-badge');
+const monkeyWrapper = document.getElementById('monkey-wrapper');
+const goldenTeddy   = document.getElementById('golden-teddy');
+const pauseOverlay  = document.getElementById('pause-overlay');
+const levelTransition=document.getElementById('level-transition');
+const gameArea      = document.getElementById('game-area');
+
+// ---- Moods ----
+const moods = {
+  happy:   { label:'😊 Happy!',   brows:['M72 68 Q82 63 92 68','M108 68 Q118 63 128 68'], mouth:'M88 114 Q100 126 112 114', tears:false, sleep:false, stars:false },
+  excited: { label:'🤩 Excited!', brows:['M72 62 Q82 57 92 62','M108 62 Q118 57 128 62'], mouth:'M86 112 Q100 130 114 112', tears:false, sleep:false, stars:true  },
+  sad:     { label:'😢 Sad...',   brows:['M72 70 Q82 75 92 70','M108 70 Q118 75 128 70'], mouth:'M88 122 Q100 112 112 122', tears:false, sleep:false, stars:false },
+  crying:  { label:'😭 Crying!',  brows:['M72 70 Q82 76 92 70','M108 70 Q118 76 128 70'], mouth:'M88 123 Q100 113 112 123', tears:true,  sleep:false, stars:false },
+  sleepy:  { label:'😴 Sleepy...', brows:['M72 71 Q82 68 92 71','M108 71 Q118 68 128 71'], mouth:'M90 118 Q100 122 110 118', tears:false, sleep:true,  stars:false },
+};
+const moodKeys = Object.keys(moods);
+
+function applyMood(key) {
+  const m = moods[key];
+  document.getElementById('brow-l').setAttribute('d', m.brows[0]);
+  document.getElementById('brow-r').setAttribute('d', m.brows[1]);
+  document.getElementById('mouth-path').setAttribute('d', m.mouth);
+  document.getElementById('tears-group').style.display = m.tears  ? '' : 'none';
+  document.getElementById('zzz-group').style.display   = m.sleep  ? '' : 'none';
+  document.getElementById('stars-group').style.display = m.stars  ? '' : 'none';
+  const eg = document.getElementById('eyes-group');
+  if (m.sleep) eg.setAttribute('transform','translate(0,12) scale(1,0.5)');
+  else eg.removeAttribute('transform');
+  moodBadge.textContent = m.label;
+  moodBadge.style.opacity='1';
+  setTimeout(()=>{ moodBadge.style.opacity='.55'; },2200);
+}
+
+// ---- Audio (Web Audio API) ----
+let audioCtx=null;
+function getACtx(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq,type,dur,vol){
+  if(!soundOn) return;
+  try{
+    const c=getACtx(), o=c.createOscillator(), g=c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,c.currentTime);
+    g.gain.setValueAtTime(vol||.18,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);
+    o.start(); o.stop(c.currentTime+dur);
+  }catch(e){}
+}
+
+// Background music oscillator pair
+let bgNodes=[];
+function startBGMusic(){
+  if(!soundOn) return;
+  stopBGMusic();
+  try{
+    const c=getACtx();
+    const notes=[261,293,329,349,392,440,493,523];
+    let step=0;
+    function playNote(){
+      if(!soundOn||!gameActive){stopBGMusic();return;}
+      const f=notes[step%notes.length];
+      const o=c.createOscillator(), g=c.createGain();
+      o.connect(g); g.connect(c.destination);
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(.04,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);
+      o.start(); o.stop(c.currentTime+.36);
+      step++;
+      bgNodes.push(setTimeout(playNote,480));
+    }
+    bgNodes.push(setTimeout(playNote,600));
+  }catch(e){}
+}
+function stopBGMusic(){
+  bgNodes.forEach(id=>clearTimeout(id));
+  bgNodes=[];
+}
+function clickSound(){ tone(660,'sine',.12,.2); setTimeout(()=>tone(880,'sine',.09,.12),55); }
+function comboSound(mult){ [440,550,660,770][Math.min(mult-2,3)] && tone([440,550,660,770][Math.min(mult-2,3)],'square',.15,.14); }
+function goldenSound(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.18,.22),i*65)); }
+function levelUpSound(){ [392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',.25,.2),i*90)); }
+function gameOverSound(){ [523,440,349,261].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',.4,.2),i*190)); }
+
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById('sound-btn').textContent=soundOn?'🔊':'🔇';
+  if(soundOn && gameActive) startBGMusic();
+  else stopBGMusic();
+}
+
+// ---- Particles ----
+const SPARKS=['❤️','⭐','💖','✨','🌸','💫','🎀','🫧'];
+function spark(x,y,count){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.textContent=SPARKS[Math.floor(Math.random()*SPARKS.length)];
+    p.style.left=(x+(Math.random()-.5)*50)+'px';
+    p.style.top=(y+(Math.random()-.5)*30)+'px';
+    document.body.appendChild(p);
+    p.addEventListener('animationend',()=>p.remove());
+  }
+}
+function scorePop(x,y,txt,cls){
+  const p=document.createElement('div');
+  p.className='score-pop'+(cls?' '+cls:'');
+  p.textContent=txt;
+  p.style.left=(x-24)+'px';
+  p.style.top=(y-40)+'px';
+  document.body.appendChild(p);
+  p.addEventListener('animationend',()=>p.remove());
+}
+
+// ---- Confetti ----
+const CONF_COLS=['#f9a87a','#f06892','#b8d8f8','#b8f0d0','#fce788','#d8a0f0','#f0c890'];
+function confetti(){
+  for(let i=0;i<70;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='confetti-piece';
+      c.style.left=Math.random()*100+'vw';
+      c.style.top='-10px';
+      c.style.width=(8+Math.random()*8)+'px';
+      c.style.height=(8+Math.random()*8)+'px';
+      c.style.background=CONF_COLS[Math.floor(Math.random()*CONF_COLS.length)];
+      c.style.animationDuration=(1.6+Math.random()*2.2)+'s';
+      c.style.borderRadius=Math.random()>.5?'50%':'3px';
+      document.body.appendChild(c);
+      c.addEventListener('animationend',()=>c.remove());
+    },i*35);
+  }
+}
+
+// ---- Monkey movement ----
+function moveMonkey(){
+  if(!gameActive||paused) return;
+  const ga=gameArea.getBoundingClientRect();
+  const mw=100, mh=100; // approx monkey size px
+  const pad=12; // % padding
+  monkeyX=pad+Math.random()*(100-pad*2);
+  monkeyY=pad+Math.random()*(100-pad*2);
+  const lv=LEVELS[currentLevel];
+  monkeyWrapper.style.transition=`left ${lv.moveSpeed}ms cubic-bezier(.34,1.56,.64,1), top ${lv.moveSpeed}ms cubic-bezier(.34,1.56,.64,1)`;
+  monkeyWrapper.style.left=monkeyX+'%';
+  monkeyWrapper.style.top=monkeyY+'%';
+}
+
+// ---- Combo system ----
+function updateCombo(cx,cy){
+  const now=Date.now();
+  if(now-lastClickTime<700){
+    combo=Math.min(combo+1,5);
+    if(combo>1 && combo>1){
+      comboSound(combo);
+      scorePop(cx,cy,'×'+combo+' COMBO!','combo');
+    }
+  } else {
+    combo=1;
+  }
+  lastClickTime=now;
+  if(combo>1){
+    comboPill.style.display='flex';
+    comboDisplay.textContent='×'+combo;
+  } else {
+    comboPill.style.display='none';
+  }
+  if(combo>bestCombo) bestCombo=combo;
+  clearTimeout(comboTimer);
+  comboTimer=setTimeout(()=>{ combo=1; comboPill.style.display='none'; },900);
+}
+
+// ---- Monkey click ----
+function onMonkeyClick(e){
+  if(!gameActive||paused) return;
+  e.stopPropagation();
+  const rect=monkeyWrapper.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  updateCombo(cx,cy);
+  const earned=combo;
+  score+=earned;
+  updateScoreUI();
+  monkeyWrapper.classList.remove('bounce');
+  void monkeyWrapper.offsetWidth;
+  monkeyWrapper.classList.add('bounce');
+  monkeyWrapper.addEventListener('animationend',()=>monkeyWrapper.classList.remove('bounce'),{once:true});
+  spark(cx,cy,3+combo);
+  scorePop(cx,cy-10,'+'+(earned>1?earned:'1'));
+  clickSound();
+  applyMood('happy');
+}
+monkeyWrapper.addEventListener('click',onMonkeyClick);
+monkeyWrapper.addEventListener('touchstart',e=>{e.preventDefault();onMonkeyClick(e);},{passive:false});
+
+// ---- Golden Teddy ----
+function showGoldenTeddy(){
+  if(!gameActive||paused) return;
+  const ga=gameArea.getBoundingClientRect();
+  const pad=12;
+  const tx=pad+Math.random()*(100-pad*2);
+  const ty=pad+Math.random()*(100-pad*2);
+  goldenTeddy.style.left=tx+'%';
+  goldenTeddy.style.top=ty+'%';
+  goldenTeddy.style.display='block';
+  goldenTeddy.classList.remove('pop-out');
+  clearTimeout(teddyHideID);
+  teddyHideID=setTimeout(()=>{ if(goldenTeddy.style.display!=='none') hideTeddy(); },3200);
+}
+function hideTeddy(){ goldenTeddy.style.display='none'; }
+function onTeddyClick(e){
+  if(!gameActive||paused) return;
+  e.stopPropagation();
+  score+=5; teddyCount++;
+  updateScoreUI();
+  const rect=goldenTeddy.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  goldenTeddy.classList.add('pop-out');
+  goldenTeddy.addEventListener('animationend',hideTeddy,{once:true});
+  spark(cx,cy,8);
+  scorePop(cx,cy,'+ 5 ✨','gold');
+  goldenSound();
+  applyMood('excited');
+}
+goldenTeddy.addEventListener('click',onTeddyClick);
+goldenTeddy.addEventListener('touchstart',e=>{e.preventDefault();onTeddyClick(e);},{passive:false});
+
+function scheduleTeddy(){
+  const lv=LEVELS[currentLevel];
+  const delay=5000+Math.random()*8000;
+  teddyScheduleID=setTimeout(()=>{
+    if(gameActive&&!paused){ showGoldenTeddy(); scheduleTeddy(); }
+  },delay);
+}
+
+// ---- UI helpers ----
+function updateScoreUI(){
+  scoreDisplay.textContent=score;
+}
+function updateTimerUI(){
+  timerDisplay.textContent=timeLeft;
+  const lv=LEVELS[currentLevel];
+  const pct=(timeLeft/lv.time)*100;
+  progressFill.style.width=pct+'%';
+  if(timeLeft<=5) progressFill.classList.add('urgent');
+  else progressFill.classList.remove('urgent');
+}
+function updateLevelDots(){
+  for(let i=1;i<=3;i++){
+    const dot=document.getElementById('dot-'+i);
+    dot.className='level-dot'+(i-1<currentLevel?'done':i-1===currentLevel?' active':'');
+  }
+}
+
+// ---- Screen switching ----
+function showScreen(id){
+  Object.values(screens).forEach(s=>{ s.classList.remove('active'); s.style.display='none'; });
+  screens[id].style.display='flex';
+  requestAnimationFrame(()=>{ screens[id].classList.add('active'); });
+}
+
+// ---- Pause ----
+function togglePause(){
+  if(!gameActive) return;
+  paused=!paused;
+  document.getElementById('pause-btn').textContent=paused?'▶':'⏸';
+  pauseOverlay.classList.toggle('show',paused);
+  if(paused) stopBGMusic();
+  else startBGMusic();
+}
+
+// ---- Level transition ----
+function doLevelTransition(lvIdx, callback){
+  const lv=LEVELS[lvIdx];
+  document.getElementById('lt-level-label').textContent='Level '+lv.id;
+  document.getElementById('lt-title').textContent=lv.label;
+  document.getElementById('lt-sub').textContent=lvIdx===0?'Tap the monkey to score!':(lvIdx===1?'Huggy moves faster now!':'Things are getting spicy! 🌶️');
+  levelTransition.classList.add('show');
+  levelUpSound();
+  setTimeout(()=>{
+    levelTransition.classList.remove('show');
+    callback();
+  },2200);
+}
+
+// ---- Start level ----
+function startLevel(lvIdx){
+  currentLevel=lvIdx;
+  const lv=LEVELS[lvIdx];
+  timeLeft=lv.time;
+  paused=false;
+  progressFill.classList.remove('urgent');
+  updateLevelDots();
+  updateTimerUI();
+  applyMood('happy');
+
+  // Position monkey center
+  monkeyX=50; monkeyY=50;
+  monkeyWrapper.style.transition='none';
+  monkeyWrapper.style.left='50%';
+  monkeyWrapper.style.top='50%';
+
+  // Start monkey movement
+  clearInterval(monkeyMoveID);
+  monkeyMoveID=setInterval(()=>{ if(!paused&&gameActive) moveMonkey(); }, lv.moveInterval);
+
+  // Start timer
+  clearInterval(timerID);
+  timerID=setInterval(()=>{
+    if(paused) return;
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft<=0){ clearInterval(timerID); onLevelEnd(); }
+  },1000);
+
+  // Mood timer
+  clearInterval(moodTimerID);
+  moodTimerID=setInterval(()=>{
+    if(!paused&&gameActive) applyMood(moodKeys[Math.floor(Math.random()*moodKeys.length)]);
+  },3000+Math.random()*2000);
+
+  // Teddy
+  clearTimeout(teddyScheduleID); clearTimeout(teddyHideID);
+  hideTeddy();
+  scheduleTeddy();
+
+  startBGMusic();
+}
+
+function onLevelEnd(){
+  hideTeddy();
+  clearInterval(monkeyMoveID);
+  clearInterval(moodTimerID);
+  clearTimeout(teddyScheduleID); clearTimeout(teddyHideID);
+  stopBGMusic();
+  const next=currentLevel+1;
+  if(next<LEVELS.length){
+    doLevelTransition(next, ()=>startLevel(next));
+  } else {
+    endGame();
+  }
+}
+
+// ---- Start / End ----
+function startGame(){
+  score=0; combo=1; bestCombo=1; teddyCount=0;
+  gameActive=true; paused=false;
+  updateScoreUI();
+  comboPill.style.display='none';
+  document.getElementById('pause-btn').textContent='⏸';
+  document.getElementById('hs-display').textContent=highScore;
+  showScreen('game');
+  doLevelTransition(0, ()=>startLevel(0));
+}
+
+function restartGame(){
+  gameActive=false;
+  clearAll();
+  startGame();
+}
+
+function showStart(){
+  gameActive=false;
+  clearAll();
+  document.getElementById('hs-display').textContent=highScore;
+  showScreen('start');
+}
+
+function clearAll(){
+  clearInterval(timerID); clearInterval(monkeyMoveID); clearInterval(moodTimerID);
+  clearTimeout(teddyScheduleID); clearTimeout(teddyHideID); clearTimeout(comboTimer);
+  stopBGMusic(); hideTeddy(); pauseOverlay.classList.remove('show'); levelTransition.classList.remove('show');
+}
+
+function endGame(){
+  gameActive=false;
+  clearAll();
+  gameOverSound();
+  confetti();
+
+  // High score
+  const isNew=score>highScore;
+  if(isNew){ highScore=score; localStorage.setItem('huggyHS',highScore); }
+
+  const emoji=score>=50?'🎊':score>=25?'🥳':score>=10?'😊':'🐒';
+  const sub=score>=50?'Huggy loves you so much!'  :score>=25?'Amazing hugging skills!'  :score>=10?'Keep practicing!'  :'Huggy needs more cuddles!';
+
+  document.getElementById('go-emoji').textContent=emoji;
+  document.getElementById('go-sub').textContent=sub;
+  document.getElementById('go-score').textContent=score;
+  document.getElementById('go-hs').textContent=highScore;
+  document.getElementById('go-combo').textContent='×'+bestCombo;
+  document.getElementById('go-teddies').textContent=teddyCount;
+  document.getElementById('new-hs-badge').style.display=isNew?'block':'none';
+
+  showScreen('over');
+}
+
+// ---- BG Bubbles ----
+(function initBubbles(){
+  const colors=['#f9a87a','#f06892','#b8d8f8','#b8f0d0','#fce788','#d8a0f0'];
+  for(let i=0;i<10;i++){
+    const b=document.createElement('div');
+    b.className='bg-bubble';
+    const size=40+Math.random()*100;
+    b.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}vw;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+    document.body.appendChild(b);
+  }
+})();
+
+// ---- Init ----
+document.getElementById('hs-display').textContent=highScore;
+</script>
+</body>
+</html>
